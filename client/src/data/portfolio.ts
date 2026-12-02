@@ -70,7 +70,7 @@ export const IDENTITY = {
   name: 'Aarush Sharma',
   firstName: 'Aarush',
   handle: '4aru5h',
-  role: 'Aspiring security engineer',
+  role: 'Security & systems engineer',
   location: 'Mumbai, India',
   email: 'iamaarushmohan@gmail.com',
   github: 'https://github.com/4aru5h',
@@ -80,7 +80,7 @@ export const IDENTITY = {
   intro:
     "I'm Aarush, a computer engineering student in Mumbai who would rather take a system apart than take its word for it. I learn by building things from nothing, then attacking them to see how they fail.",
   resumeSummary:
-    'Computer engineering undergraduate and aspiring security engineer. Builds full-stack web platforms and low-level systems from first principles, then audits and attacks them to understand how they fail. Leads technical operations for Social Conclave and cybersecurity for GDG on Campus at NMIMS MPSTME.',
+    'Computer engineering undergraduate focused on security tooling and AppSec. Builds full-stack web platforms and low-level systems from first principles, then audits and attacks them to understand how they fail. Leads technical operations for Social Conclave and cybersecurity for GDG on Campus at NMIMS MPSTME.',
   /** Short statement for the mint hero panel. */
   mintLine: 'Offensive security, packet-level recon, and taking black boxes apart from the ground up.',
   tickerItems: ['Python', 'TypeScript', 'C / C++', 'MATLAB', 'Nmap', 'Wireshark', 'Kali Linux', 'Scikit-learn', 'React', 'Flask'],

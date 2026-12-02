@@ -66,7 +66,7 @@ const COMMANDS: Record<string, { hint: string; run: (emit: Emit, args: string[])
       emit(
         [
           o(`${IDENTITY.name} (${IDENTITY.handle})`, 'accent'),
-          o('Aspiring security engineer'),
+          o(IDENTITY.role),
           o('Computer engineering @ NMIMS MPSTME'),
           o(`${IDENTITY.location} · ${istNow()} IST`, 'dim'),
         ],
