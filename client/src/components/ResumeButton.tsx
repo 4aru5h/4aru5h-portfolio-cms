@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { downloadResume } from '../lib/resume';
 import { Download } from './Icons';
+
+export const RESUME_URL = '/Aarush-Sharma-Resume.pdf';
 
 interface ResumeButtonProps {
   className?: string;
@@ -10,35 +10,24 @@ interface ResumeButtonProps {
   onDone?: () => void;
 }
 
-/** Generates the résumé PDF from site data on click. */
+/** Static link to the pre-built résumé PDF (opens in native viewer on mobile). */
 export function ResumeButton({
   className = 'btn btn-ghost',
   label = 'Download résumé',
   iconAfter = className.split(' ').includes('bar'),
   onDone,
 }: ResumeButtonProps) {
-  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
-
-  const handleClick = async () => {
-    if (state === 'busy') return;
-    setState('busy');
-    try {
-      await downloadResume();
-      setState('idle');
-      onDone?.();
-    } catch {
-      setState('error');
-      window.setTimeout(() => setState('idle'), 3000);
-    }
-  };
-
-  const text = <span>{state === 'busy' ? 'Preparing PDF…' : state === 'error' ? 'Try again' : label}</span>;
-
   return (
-    <button type="button" className={className} onClick={handleClick} aria-busy={state === 'busy'}>
+    <a
+      href={RESUME_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      onClick={onDone}
+    >
       {!iconAfter && <Download size={16} />}
-      {text}
+      <span>{label}</span>
       {iconAfter && <Download size={18} />}
-    </button>
+    </a>
   );
 }

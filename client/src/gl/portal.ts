@@ -48,9 +48,12 @@ interface Panel {
 }
 
 export function startPortals(hosts: HTMLElement[]): () => void {
-  const phone = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-  const total = phone ? 12000 : 40000;
-  const dprCap = phone ? 1.5 : 2;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return () => {};
+  }
+  const phone = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+  const total = phone ? 4500 : 40000;
+  const dprCap = phone ? 1.25 : 2;
   // Portrait screens see a slice of the world about (width / height) as wide as landscape
   // ones; build the network that much narrower so the same clusters land on screen.
   const aspect = window.innerWidth / window.innerHeight;

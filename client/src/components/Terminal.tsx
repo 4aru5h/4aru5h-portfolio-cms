@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { IDENTITY, PROJECTS, SKILL_GROUPS } from '../data/portfolio';
-import { downloadResume } from '../lib/resume';
+import { RESUME_URL } from './ResumeButton';
 import { pulseFrom } from '../fx/pulse';
 
 type Tone = 'cmd' | 'out' | 'dim' | 'ok' | 'warn' | 'err' | 'accent';
@@ -155,15 +155,14 @@ const COMMANDS: Record<string, { hint: string; run: (emit: Emit, args: string[])
       ),
   },
   resume: {
-    hint: 'download PDF',
+    hint: 'open PDF',
     run: async (emit) => {
-      await emit([o('Generating résumé from site data…', 'dim')]);
-      try {
-        await downloadResume();
-        await emit([o('Saved Aarush-Sharma-Resume.pdf', 'ok')]);
-      } catch {
-        await emit([o('Could not generate the PDF. Try the Résumé button above.', 'err')]);
+      if (typeof window !== 'undefined') {
+        window.open(RESUME_URL, '_blank', 'noopener,noreferrer');
       }
+      await emit([
+        o('Opening Aarush-Sharma-Resume.pdf ↗', 'ok', { href: RESUME_URL, external: true }),
+      ]);
     },
   },
   contact: {
@@ -468,5 +467,38 @@ export function Terminal() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Compact, non-interactive recon transcript shown below Work on mobile (no keyboard popup). */
+export function MobileTerminalTranscript() {
+  return (
+    <section className="section mobile-term-section" aria-label="Recon terminal transcript">
+      <div className="term term-compact">
+        <div className="term-bar">
+          <span className="term-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="term-title">aarush@4aru5h: ~</span>
+          <span className="term-status">Try it on desktop</span>
+        </div>
+        <div className="term-body term-body-compact">
+          <div className="term-log">
+            <div className="tl tl-cmd">
+              <span className="tl-prompt" aria-hidden="true">{PROMPT} </span>scan
+            </div>
+            <div className="tl tl-dim">nmap -sS -sV 192.168.56.20 (lab target)</div>
+            <div className="tl tl-warn">21/tcp ftp    vsftpd 2.3.4</div>
+            <div className="tl tl-err">CVE-2011-2523 vsftpd backdoor · 9.8</div>
+            <div className="tl tl-err">CVE-2004-2687 distcc RCE      · 9.8</div>
+            <div className="tl tl-ok">
+              <a href="#threat-detection" className="tl-link">Full PTES report · see project 01</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

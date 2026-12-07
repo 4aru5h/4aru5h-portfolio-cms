@@ -4,10 +4,11 @@ import { EXPERIENCE, type ExperienceEntry } from '../data/portfolio';
 const WIDE = '(min-width: 921px)';
 
 function useWide() {
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE).matches);
+  const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(WIDE);
     const on = () => setWide(mq.matches);
+    on();
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);

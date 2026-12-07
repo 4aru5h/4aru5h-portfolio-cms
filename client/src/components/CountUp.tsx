@@ -5,7 +5,7 @@ const reduced = () =>
 
 /**
  * Counts a stat like "96.7%", "33" or "38/38" up from zero the first time it
- * scrolls into view. Screen readers get the final value straight away.
+ * scrolls into view. Screen readers and SSR get the final value straight away.
  */
 export function CountUp({ value, duration = 1400 }: { value: string; duration?: number }) {
   const match = value.match(/^(\d+(?:\.\d+)?)(.*)$/);
@@ -15,7 +15,7 @@ export function CountUp({ value, duration = 1400 }: { value: string; duration?: 
   const format = (n: number) => `${n.toFixed(decimals)}${suffix}`;
 
   const ref = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(() => (match && !reduced() ? format(0) : value));
+  const [shown, setShown] = useState(value);
 
   useEffect(() => {
     const el = ref.current;

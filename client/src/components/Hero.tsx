@@ -57,7 +57,8 @@ export function Hero() {
             <p className="hero-status" data-enter style={d(1)}>
               <span className="status-dot" aria-hidden="true" />
               <span>
-                {IDENTITY.role} · {IDENTITY.location}
+                {IDENTITY.role}
+                <span className="hero-status-loc"> · {IDENTITY.location}</span>
               </span>
               <span className="hero-status-time">{ist} IST</span>
             </p>

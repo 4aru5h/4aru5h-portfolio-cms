@@ -47,6 +47,16 @@ export function useScrollFx() {
       { rootMargin: '25% 0px 25% 0px' },
     );
 
+    // ---- Pause decorative CSS loops when off-screen ----------------------
+    const animIO = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+        }
+      },
+      { rootMargin: '10% 0px 10% 0px' },
+    );
+
     const seen = new WeakSet<Element>();
     const scan = () => {
       document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => {
@@ -58,6 +68,11 @@ export function useScrollFx() {
         if (seen.has(el)) return;
         seen.add(el);
         parallaxIO.observe(el);
+      });
+      document.querySelectorAll<HTMLElement>('.ticker-track, .halftone-drift').forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        animIO.observe(el);
       });
     };
     scan();
@@ -134,24 +149,33 @@ export function useScrollFx() {
     window.addEventListener('resize', onResize, { passive: true });
     schedule();
 
-    // Pointer effects, shockwave and WebGL panels live in a lazy chunk.
+    // Pointer effects, shockwave and WebGL panels live in a lazy chunk, started after first paint & load.
     let dead = false;
     let disposeFx: (() => void) | undefined;
-    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 400));
-    idle(() => {
-      if (dead) return;
-      void import('../fx').then((m) => {
-        if (!dead) disposeFx = m.startFx();
+    const bootFx = () => {
+      const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 250));
+      idle(() => {
+        if (dead) return;
+        void import('../fx').then((m) => {
+          if (!dead) disposeFx = m.startFx();
+        });
       });
-    });
+    };
+    if (document.readyState === 'complete') {
+      bootFx();
+    } else {
+      window.addEventListener('load', bootFx, { once: true });
+    }
 
     return () => {
       root.classList.remove('fx');
       revealIO.disconnect();
       parallaxIO.disconnect();
+      animIO.disconnect();
       mo.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('load', bootFx);
       cancelAnimationFrame(raf);
       dead = true;
       disposeFx?.();

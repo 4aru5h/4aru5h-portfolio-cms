@@ -2,12 +2,14 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { IDENTITY } from '../data/portfolio';
 
 const KEY = '4aru5h:intro-seen';
-const HOLD_MS = 1450; // counter + letters, then the panels lift
-const OUT_MS = 850;
+const HOLD_MS = 650; // short boot sequence on desktop, then panels lift
+const OUT_MS = 450;
 
 /** Decide once, before React renders, so the hero can delay its own entrance. */
 export function shouldPlayIntro(): boolean {
+  if (typeof window === 'undefined') return false;
   try {
+    if (window.matchMedia('(max-width: 767px)').matches) return false;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     if (sessionStorage.getItem(KEY)) return false;
     sessionStorage.setItem(KEY, '1');
@@ -17,10 +19,10 @@ export function shouldPlayIntro(): boolean {
   }
 }
 
-/** Opening sequence: the grid panels boot up, count to 100, then lift away to reveal the hero. */
+/** Opening sequence: desktop-only short boot, skippable via click/key/scroll. */
 export function Intro() {
   const [phase, setPhase] = useState<'in' | 'out' | 'off'>(() =>
-    document.documentElement.classList.contains('intro-play') ? 'in' : 'off',
+    typeof document !== 'undefined' && document.documentElement.classList.contains('intro-play') ? 'in' : 'off',
   );
   const [count, setCount] = useState(0);
 
@@ -32,7 +34,7 @@ export function Intro() {
       const start = performance.now();
       let raf = 0;
       const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / (HOLD_MS - 150));
+        const t = Math.min(1, (now - start) / (HOLD_MS - 100));
         setCount(Math.round(100 * (1 - Math.pow(1 - t, 3))));
         if (t < 1) raf = requestAnimationFrame(tick);
       };
@@ -40,16 +42,23 @@ export function Intro() {
       const timer = window.setTimeout(() => setPhase('out'), HOLD_MS);
       const skip = () => setPhase('out');
       window.addEventListener('keydown', skip, { once: true });
+      window.addEventListener('wheel', skip, { once: true, passive: true });
+      window.addEventListener('scroll', skip, { once: true, passive: true });
+      window.addEventListener('touchstart', skip, { once: true, passive: true });
       return () => {
         cancelAnimationFrame(raf);
         window.clearTimeout(timer);
         window.removeEventListener('keydown', skip);
+        window.removeEventListener('wheel', skip);
+        window.removeEventListener('scroll', skip);
+        window.removeEventListener('touchstart', skip);
       };
     }
     // phase === 'out'
     setCount(100);
     const timer = window.setTimeout(() => {
       document.body.style.overflow = '';
+      document.documentElement.classList.remove('intro-play');
       setPhase('off');
     }, OUT_MS);
     return () => window.clearTimeout(timer);

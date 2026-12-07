@@ -53,6 +53,8 @@ export interface ProjectEntry {
   year: string;
   /** Plain-language pitch a recruiter gets on first read. */
   tagline: string;
+  /** One-sentence summary used on compact mobile project cards. */
+  shortSummary: string;
   /** Technical deep-dive for engineers. */
   architecture: string;
   highlights: string[];
@@ -273,6 +275,8 @@ export const PROJECTS: ProjectEntry[] = [
     year: '2026',
     tagline:
       'Built for my Cybersecurity and Ethical Hacking with Applied AI course (iHub DivyaSampark, IIT Roorkee). I wrote my own recon and threat-intel tools, audited a deliberately vulnerable lab network end to end, and hardened a Flask API against a full threat model.',
+    shortSummary:
+      'Custom recon and ML threat-detection suite, full PTES lab audit, and a STRIDE-hardened Flask API.',
     architecture:
       'Three modules. Python tooling: a multithreaded TCP port scanner with banner grabbing, a log enricher that drops private IP ranges and geo-resolves public ones, a VirusTotal v3 lookup with an offline mock mode, and a detector comparing a supervised Random Forest with an unsupervised Isolation Forest. A PTES audit of an isolated Kali, BIND9 and Metasploitable 2 lab (Nmap, DNS enumeration, Nessus). And a Flask API designed around STRIDE: bcrypt hashing, constant-time token checks, parameterized SQL, sliding-window rate limiting and sanitized errors. 53 pytest tests, with Bandit and CodeQL in CI.',
     highlights: [
@@ -335,6 +339,8 @@ export const PROJECTS: ProjectEntry[] = [
     year: '2026',
     tagline:
       'A small dynamically typed language I built from scratch in TypeScript to understand how lexers, parsers and interpreters actually work. You can write and run it in the browser playground.',
+    shortSummary:
+      'Hand-written dynamically typed language in TypeScript with a sandboxed Monaco browser playground.',
     architecture:
       'Source goes through a hand-written lexer (escape sequences, line and column tracking), a recursive descent parser that uses operator precedence climbing to build a typed AST with source positions, and a tree-walking interpreter with scope environment chains and a 200,000-step safety limit. The playground runs it on Monaco inside a Web Worker sandbox and streams output to a terminal.',
     highlights: [
@@ -401,6 +407,8 @@ export const PROJECTS: ProjectEntry[] = [
     year: '2026',
     tagline:
       'Auto-tune built from first principles for my Signals and Systems coursework. Every stage is written by hand in base MATLAB, with no Signal Processing or Audio Toolbox, and it comes with a desktop app to hear the before and after.',
+    shortSummary:
+      'Toolbox-free auto-tune in base MATLAB using YIN pitch tracking, Wiener denoising, and TD-PSOLA.',
     architecture:
       'A nine-stage chain: input conditioning (mono downmix, DC removal, normalisation), STFT noise estimation with a decision-directed Wiener gate, zero-phase Butterworth band-pass filters designed with the bilinear transform, YIN pitch detection with FFT autocorrelation and parabolic interpolation, MIDI scale snapping with a 15-cent hysteresis band, IIR retune-speed smoothing, and TD-PSOLA resynthesis that keeps formants intact.',
     highlights: [

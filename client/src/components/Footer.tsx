@@ -128,7 +128,7 @@ export function Footer() {
         </div>
         <div className="footer-ctas">
           <ResumeButton className="bar bar-tall" />
-          <a href={`mailto:${IDENTITY.email}`} className="bar bar-tall bar-mint">
+          <a href={`mailto:${IDENTITY.email}`} className="bar bar-tall bar-mint footer-cta-convo">
             <span>Start a conversation</span>
             <ArrowUpRight size={20} />
           </a>

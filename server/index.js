@@ -165,9 +165,25 @@ app.get('/api/health', (req, res) => {
 
 // Serve static frontend in production (or when SERVE_CLIENT=true)
 if (config.serveClient && fs.existsSync(config.clientDistDir)) {
-  app.use(express.static(config.clientDistDir));
+  // Hashed Vite assets: immutable 1-year cache
+  app.use(
+    '/assets',
+    express.static(path.join(config.clientDistDir, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    })
+  );
+  // Static public files (PDF, OG card, icons, SVGs): 1-day cache; let index.html fall through
+  app.use(
+    express.static(config.clientDistDir, {
+      index: false,
+      maxAge: '1d',
+    })
+  );
+  // HTML entry: always revalidate
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(config.clientDistDir, 'index.html'));
   });
 }

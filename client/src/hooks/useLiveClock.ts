@@ -5,6 +5,8 @@ interface ClockSnapshot {
   utc: string;
 }
 
+const FALLBACK: ClockSnapshot = { ist: '--:--', utc: '--:-- UTC' };
+
 function readClocks(): ClockSnapshot {
   const now = new Date();
   const ist = new Intl.DateTimeFormat('en-IN', {
@@ -27,9 +29,10 @@ function readClocks(): ClockSnapshot {
 }
 
 export function useLiveClock(): ClockSnapshot {
-  const [snapshot, setSnapshot] = useState<ClockSnapshot>(readClocks);
+  const [snapshot, setSnapshot] = useState<ClockSnapshot>(FALLBACK);
 
   useEffect(() => {
+    setSnapshot(readClocks());
     const id = window.setInterval(() => {
       setSnapshot(readClocks());
     }, 15000);

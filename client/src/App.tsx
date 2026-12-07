@@ -7,6 +7,7 @@ import { Intro } from './components/Intro';
 import { Marquee } from './components/Marquee';
 import { MobileActionBar } from './components/MobileActionBar';
 import { Projects } from './components/Projects';
+import { MobileTerminalTranscript } from './components/Terminal';
 import { useScreenFit } from './hooks/useScreenFit';
 import { useScrollFx } from './hooks/useScrollFx';
 
@@ -24,6 +25,7 @@ export function App() {
       <main id="main" tabIndex={-1}>
         <Hero />
         <Projects />
+        <MobileTerminalTranscript />
         <Marquee lines={['Build it  ·  Break it  ·  Learn why  ·  ', 'Recon  ·  Parse  ·  Detect  ·  Harden  ·  ']} />
         <Experience />
         <About />

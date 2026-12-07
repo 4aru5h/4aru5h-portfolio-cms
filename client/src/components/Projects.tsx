@@ -58,25 +58,43 @@ function Console({ project }: { project: ProjectEntry }) {
           {mode.telemetry}
         </p>
         <p className="console-summary">{mode.summary}</p>
-        <pre className="console-pre" key={mode.id}>
-          <code>
-            {mode.code.map((line, n) => (
-              <span key={n} className="console-line" style={{ '--l': n } as CSSProperties}>
-                {n < mode.code.length - 1 ? `${line}\n` : line}
-              </span>
-            ))}
-          </code>
-        </pre>
+        <div className="console-pre-wrap">
+          <pre className="console-pre" key={mode.id}>
+            <code>
+              {mode.code.map((line, n) => (
+                <span key={n} className="console-line" style={{ '--l': n } as CSSProperties}>
+                  {n < mode.code.length - 1 ? `${line}\n` : line}
+                </span>
+              ))}
+            </code>
+          </pre>
+        </div>
       </div>
     </div>
   );
 }
 
 function ProjectCard({ project, flipped }: { project: ProjectEntry; flipped: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  const detailsId = `${project.id}-details`;
+
+  const toggleExpand = () => {
+    const next = !expanded;
+    setExpanded(next);
+    if (next && typeof window !== 'undefined') {
+      requestAnimationFrame(() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        cardRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+  };
+
   return (
     <article
+      ref={cardRef}
       id={project.id}
-      className={`panels screen project ${flipped ? 'is-flipped' : ''}`}
+      className={`panels screen project ${flipped ? 'is-flipped' : ''} ${expanded ? 'is-expanded' : ''}`}
       aria-labelledby={`${project.id}-title`}
     >
       <div className="cell project-info" data-reveal>
@@ -89,30 +107,44 @@ function ProjectCard({ project, flipped }: { project: ProjectEntry; flipped: boo
           <h3 className="project-title" id={`${project.id}-title`}>
             {project.title}
           </h3>
+          <p className="project-short">{project.shortSummary}</p>
           <p className="project-tagline">{project.tagline}</p>
 
-          <ul className="bullets">
-            {project.highlights.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
+          <div id={detailsId} className="project-expandable">
+            <ul className="bullets">
+              {project.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
 
-          <ul className="chips" aria-label="Built with">
-            {project.stack.map((s) => (
-              <li key={s} className="chip">
-                {s}
-              </li>
-            ))}
-          </ul>
+            <ul className="chips" aria-label="Built with">
+              {project.stack.map((s) => (
+                <li key={s} className="chip">
+                  {s}
+                </li>
+              ))}
+            </ul>
 
-          <details className="project-deep">
-            <summary>
-              <span>How it's built</span>
-              <span className="project-deep-icon" aria-hidden="true" />
-            </summary>
-            <p>{project.architecture}</p>
-          </details>
+            <details className="project-deep">
+              <summary>
+                <span>How it's built</span>
+                <span className="project-deep-icon" aria-hidden="true" />
+              </summary>
+              <p>{project.architecture}</p>
+            </details>
+          </div>
         </div>
+
+        <button
+          type="button"
+          className="bar bar-mint project-toggle"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          onClick={toggleExpand}
+        >
+          <span>{expanded ? 'Hide case study' : 'Read case study'}</span>
+          <span className="project-toggle-icon" aria-hidden="true" />
+        </button>
 
         <div className="bar-row project-actions">
           {project.liveUrl && (
@@ -133,10 +165,10 @@ function ProjectCard({ project, flipped }: { project: ProjectEntry; flipped: boo
           <div className="px px-img" data-py="-18">
             <img
               src={project.image}
-            alt={project.imageAlt}
-            width={1280}
-            height={720}
-            loading="lazy"
+              alt={project.imageAlt}
+              width={1280}
+              height={720}
+              loading="lazy"
               decoding="async"
             />
           </div>
@@ -168,7 +200,7 @@ export function Projects() {
             </span>
           </h2>
           <p className="sec-lede">
-            Each one started as a question about how something works underneath. The console beside each project
+            Each one started as a question about how something works underneath. Each project has a console that
             shows real output; switch tabs to look inside.
           </p>
         </div>
