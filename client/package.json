@@ -2,13 +2,14 @@
   "name": "4aru5h-aspen",
   "private": true,
   "version": "1.0.0",
-  "description": "Dark-first Swiss architectural engineering portfolio for Aarush Sharma (4aru5h).",
+  "description": "Personal site of Aarush Sharma (4aru5h), founder of Carapace.",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "assets": "node scripts/assets.mjs",
     "preview": "vite preview --port 4173 --host"
   },
   "dependencies": {

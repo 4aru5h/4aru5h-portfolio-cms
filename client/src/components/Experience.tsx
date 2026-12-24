@@ -1,128 +1,69 @@
-import { useEffect, useState, type CSSProperties } from 'react';
 import { EXPERIENCE, type ExperienceEntry } from '../data/portfolio';
+import { ArrowUpRight } from './Icons';
 
-const WIDE = '(min-width: 921px)';
-
-function useWide() {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(WIDE);
-    const on = () => setWide(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return wide;
-}
-
-function Details({ entry }: { entry: ExperienceEntry }) {
+function Heading({ entry }: { entry: ExperienceEntry }) {
   return (
     <>
-      <p className="exp-summary">{entry.summary}</p>
-      <ul className="bullets">
-        {entry.highlights.map((h) => (
-          <li key={h}>{h}</li>
-        ))}
-      </ul>
-      <ul className="chips" aria-label="Tools">
-        {entry.stack.map((s) => (
-          <li key={s} className="chip">
-            {s}
-          </li>
-        ))}
-      </ul>
+      <span className="role-when">
+        <span>{entry.period}</span>
+        {entry.kind && <span>{entry.kind}</span>}
+      </span>
+      <h3 className="role-title">
+        <strong>{entry.role}</strong>
+        <span>{entry.org}</span>
+      </h3>
     </>
   );
 }
 
-export function Experience() {
-  const wide = useWide();
-  const [activeId, setActiveId] = useState(EXPERIENCE[0].id);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const active = EXPERIENCE.find((e) => e.id === activeId) ?? EXPERIENCE[0];
-
+function Detail({ entry }: { entry: ExperienceEntry }) {
   return (
-    <section id="experience" className="section" aria-labelledby="experience-title">
-      <div className="panels screen ledger">
-        <div className="ledger-left">
-          <div className="cell ledger-head" data-reveal>
-            <p className="eyebrow">
-              <span className="eyebrow-index">02</span>
-              <span className="eyebrow-rule" aria-hidden="true" />
-              <span>Experience</span>
-            </p>
-            <h2 className="sec-title ledger-title" id="experience-title">
-              <span className="px" data-px="-40">
-                Where I've shipped.
-              </span>
-            </h2>
-            <p className="sec-lede">
-              Student chapters, a media company and an indie game studio.
-            </p>
-          </div>
-        {wide && (
-          <div className="cell ledger-preview" data-reveal style={{ '--i': 1 } as CSSProperties}>
-            <div className="ledger-sticky" id="exp-preview" role="region" aria-label={`${active.role}, ${active.org}`}>
-              <div className={`crest tone-${active.tone}`} key={active.id}>
-                <div className="crest-meta">
-                  <span>{active.period}</span>
-                  <span>{active.location}</span>
-                </div>
-                <span className="crest-mono" aria-hidden="true">
-                  {active.monogram}
-                </span>
-                <span className="crest-org">{active.fullOrg}</span>
-              </div>
-              <div className="crest-body" key={`${active.id}-body`}>
-                <h3 className="crest-role">{active.role}</h3>
-                <Details entry={active} />
-              </div>
-            </div>
-          </div>
+    <div className="role-detail fold">
+      <p className="role-place">{entry.location}</p>
+      <div className="role-copy">
+        <p className="role-summary">{entry.summary}</p>
+        {entry.highlights.length > 0 && (
+          <ul className="points">
+            {entry.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
         )}
-        </div>
-
-        <ol className="ledger-rows">
-          {EXPERIENCE.map((e, n) => {
-            const isActive = wide && e.id === activeId;
-            const isOpen = !wide && e.id === openId;
-            const panelId = `${e.id}-details`;
-            return (
-              <li key={e.id} className="ledger-item" data-reveal style={{ '--i': n } as CSSProperties}>
-                <button
-                  type="button"
-                  className={`ledger-row ${isActive || isOpen ? 'is-active' : ''}`}
-                  onMouseEnter={wide ? () => setActiveId(e.id) : undefined}
-                  onFocus={wide ? () => setActiveId(e.id) : undefined}
-                  onClick={() => (wide ? setActiveId(e.id) : setOpenId((v) => (v === e.id ? null : e.id)))}
-                  aria-controls={wide ? 'exp-preview' : panelId}
-                  aria-expanded={wide ? undefined : isOpen}
-                  aria-current={isActive ? 'true' : undefined}
-                >
-                  <span className="ledger-main">
-                    <span className="ledger-org">{e.org}</span>
-                    <span className="ledger-role">{e.role}</span>
-                  </span>
-                  <span className="ledger-aside">
-                    {e.current && <span className="badge">Now</span>}
-                    <span className="ledger-period">{e.period}</span>
-                    <span className="ledger-plus" aria-hidden="true" />
-                  </span>
-                </button>
-
-                {!wide && (
-                  <div id={panelId} className="ledger-panel" hidden={!isOpen}>
-                    <p className="ledger-panel-meta">
-                      {e.fullOrg} · {e.location}
-                    </p>
-                    <Details entry={e} />
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <p className="role-stack">{entry.stack.join(', ')}</p>
+        {entry.url && (
+          <a href={entry.url} target="_blank" rel="noopener noreferrer" className="btn btn-paper">
+            <span>Visit Carapace</span>
+            <ArrowUpRight size={18} />
+          </a>
+        )}
       </div>
+    </div>
+  );
+}
+
+export function Experience() {
+  const [flagship, ...others] = EXPERIENCE;
+  return (
+    <section id="experience" className="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience</h2>
+      <ol className="roles">
+        <li className="role role-flagship">
+          <div className="role-row">
+            <Heading entry={flagship} />
+          </div>
+          <Detail entry={flagship} />
+        </li>
+        {others.map((e) => (
+          <li key={e.id} className="role">
+            <details>
+              <summary className="role-row">
+                <Heading entry={e} />
+              </summary>
+              <Detail entry={e} />
+            </details>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

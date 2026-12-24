@@ -1,33 +1,32 @@
 /**
- * Single source of truth for the site AND the generated résumé PDF.
- * Edit facts here once; the page and src/lib/resume.ts both read from it.
+ * Single source of truth: the page, the terminal, and the résumé PDF
+ * (scripts/assets.mjs) all read from this file.
  */
 
-export interface Metric {
-  value: string;
-  label: string;
-  context: string;
-  projectId: string;
+export interface Engine {
+  id: 'caliper' | 'crucible' | 'canopy';
+  name: string;
+  verb: string;
+  status: string;
+  body: string;
+  facts: [label: string, text: string][];
+  command: string;
+  /** What the drawing beside it shows. */
+  caption: string;
 }
 
-export type Wireframe = 'radar' | 'cube' | 'orbits' | 'lattice' | 'nodes';
-
-export interface SkillGroup {
+export interface CaliperCheck {
   id: string;
   title: string;
-  /** Line-art glyph drawn in the skill panel. */
-  wireframe: Wireframe;
-  items: string[];
+  text: string;
+  command: string;
 }
 
 export interface ExperienceEntry {
   id: string;
   org: string;
-  fullOrg: string;
-  /** Short mark shown large in the experience preview panel. */
-  monogram: string;
-  /** Panel colour for the preview. */
-  tone: 'mint' | 'bone' | 'teal' | 'amber';
+  /** Employment type as LinkedIn shows it. */
+  kind?: string;
   role: string;
   period: string;
   current?: boolean;
@@ -35,6 +34,7 @@ export interface ExperienceEntry {
   summary: string;
   highlights: string[];
   stack: string[];
+  url?: string;
 }
 
 export interface ProjectMode {
@@ -47,15 +47,10 @@ export interface ProjectMode {
 
 export interface ProjectEntry {
   id: string;
-  index: string;
   title: string;
   domain: string;
-  year: string;
-  /** Plain-language pitch a recruiter gets on first read. */
   tagline: string;
-  /** One-sentence summary used on compact mobile project cards. */
   shortSummary: string;
-  /** Technical deep-dive for engineers. */
   architecture: string;
   highlights: string[];
   stack: string[];
@@ -63,33 +58,27 @@ export interface ProjectEntry {
   repoUrl: string;
   liveUrl?: string;
   liveLabel?: string;
-  image: string;
-  imageAlt: string;
   modes: ProjectMode[];
 }
 
+export const RESUME_URL = '/Aarush-Sharma-Resume.pdf';
+
 export const IDENTITY = {
   name: 'Aarush Sharma',
-  firstName: 'Aarush',
   handle: '4aru5h',
-  role: 'Security & systems engineer',
+  role: 'Founder of Carapace',
+  discipline: 'Security & systems engineer',
   location: 'Mumbai, India',
   email: 'iamaarushmohan@gmail.com',
   github: 'https://github.com/4aru5h',
   linkedin: 'https://www.linkedin.com/in/4aru5h',
   liveSite: 'https://4aru5h.in',
-  headline: ['I build software from scratch,', 'then try to break it.'],
-  intro:
-    "I'm Aarush, a computer engineering student in Mumbai who would rather take a system apart than take its word for it. I learn by building things from nothing, then attacking them to see how they fail.",
+  lead: 'I build automated web, email and network security for businesses, in Rust.',
   resumeSummary:
-    'Computer engineering undergraduate focused on security tooling and AppSec. Builds full-stack web platforms and low-level systems from first principles, then audits and attacks them to understand how they fail. Leads technical operations for Social Conclave and cybersecurity for GDG on Campus at NMIMS MPSTME.',
-  /** Short statement for the mint hero panel. */
-  mintLine: 'Offensive security, packet-level recon, and taking black boxes apart from the ground up.',
-  tickerItems: ['Python', 'TypeScript', 'C / C++', 'MATLAB', 'Nmap', 'Wireshark', 'Kali Linux', 'Scikit-learn', 'React', 'Flask'],
-  aboutHeading: 'I make and break stuff.',
-  aboutCopy: [
-    'I learn best by building something from nothing and then immediately trying to break it. A port scanner teaches you more about TCP than any lecture; writing a parser teaches you why languages are shaped the way they are.',
-    'Outside the terminal I run tech for Social Conclave and lead cybersecurity for GDG on Campus at NMIMS MPSTME: shipping production platforms, teaching secure coding, and finding out how systems behave when they are pushed to their limits.',
+    'Security and systems engineer, and founder of Carapace, which builds automated web, email and network security for businesses in Rust. Computer engineering undergraduate at NMIMS MPSTME. Runs technology for Social Conclave and cybersecurity for Google Developer Group on Campus.',
+  about: [
+    'I learn best by building something from nothing and then trying to break it. A port scanner teaches you more about TCP than any lecture, and writing a parser teaches you why languages are shaped the way they are.',
+    'Carapace is where that habit became a company. Alongside it I run tech for Social Conclave and lead cybersecurity for the Google Developer Group on Campus at NMIMS MPSTME.',
   ],
 } as const;
 
@@ -100,179 +89,242 @@ export const EDUCATION = {
   period: 'Class of 2029',
 };
 
-export const METRICS: Metric[] = [
+export const CARAPACE = {
+  name: 'Carapace',
+  url: 'https://www.carapacesystems.com',
+  host: 'carapacesystems.com',
+  caliperRepo: 'https://github.com/4aru5h/caliper',
+  lead: 'Carapace checks what bots and scammers can reach on a business’s website, email and office network, fixes it, and proves the fix held.',
+  detail: 'I founded it. Its three engines are built from scratch in Rust: one to measure, one to fix, one to guard.',
+} as const;
+
+/** Canopy is v0.1 and in testing. Never describe it as for sale or as running on customer sites. */
+export const ENGINES: Engine[] = [
   {
-    value: '96.7%',
-    label: 'Detection accuracy',
-    context: 'Random Forest threat detector on a 5,000-event benchmark',
-    projectId: 'threat-detection',
+    id: 'caliper',
+    name: 'Caliper',
+    verb: 'Measure',
+    status: 'Source-available',
+    body: 'A security auditing engine that runs as a command line tool and a native desktop app. It reads what a website, email domain or office network already exposes, scores each finding with CVSS v3.1, and explains it in plain language.',
+    facts: [
+      ['Reports', 'PDF, HTML and SARIF. Plain language for the owner, CVSS vectors and full evidence for the developer.'],
+      ['Limits', 'It never submits forms, guesses passwords or sends attack payloads.'],
+      ['Permission', 'Every scan asks who authorized it and records the name in the report.'],
+    ],
+    command: '$ caliper audit example.com',
+    caption: 'As the scan passes, the shell turns to wireframe and its weak plates show in blue.',
   },
   {
-    value: '33',
-    label: 'Vitest tests',
-    context: "bolt-lang's lexer, parser and interpreter, all hand-written",
-    projectId: 'bolt-lang',
+    id: 'crucible',
+    name: 'Crucible',
+    verb: 'Fix',
+    status: 'In-house',
+    body: 'Carapace’s automated remediation engine. The client approves one sealed plan, and Crucible makes only the changes that plan lists.',
+    facts: [
+      ['Before', 'Current settings are saved to disk before the first change.'],
+      ['After', 'Caliper visits every finding again. One counts as fixed only when the site’s own answer proves it.'],
+      ['Out of reach', 'Anything Crucible can’t change arrives as clear written steps.'],
+    ],
+    command: '$ crucible apply plan.json --approved-by "Client"',
+    caption: 'The weak plates are reseated one at a time until the shell is whole.',
   },
   {
-    value: '91.4%',
-    label: 'Pitch error cut',
-    context: '29.23 to 2.50 cents, in base MATLAB with no toolboxes',
-    projectId: 'vocal-pitch-corrector',
+    id: 'canopy',
+    name: 'Canopy',
+    verb: 'Guard',
+    status: 'v0.1, in testing, not for sale',
+    body: 'A defensive guard being built to keep watch once the gaps are closed. It is designed to add up small, patient probes over weeks and slow suspicious visitors down.',
+    facts: [
+      ['Status', 'v0.1 and still in testing. It is not for sale and does not run on customer sites.'],
+      ['Built as', 'Rust compiled to WebAssembly, for a Cloudflare Worker in front of the site.'],
+      ['If it breaks', 'It is built to fail open, so visitors still reach the site.'],
+    ],
+    command: '$ canopy status lab',
+    caption: 'What Canopy is being built to do: probes slow at the edge and turn away.',
   },
 ];
 
-export const SKILL_GROUPS: SkillGroup[] = [
+/** Commands and behaviour as documented in Caliper's README. */
+export const CALIPER_CHECKS: CaliperCheck[] = [
   {
-    id: 'security',
-    wireframe: 'radar',
-    title: 'Offensive security',
-    items: [
-      'PTES pentesting',
-      'STRIDE threat modelling',
-      'TCP recon & Nmap',
-      'Wireshark',
-      'Kali Linux',
-      'Nessus',
-      'VirusTotal v3 automation',
-      'Auth hardening',
-    ],
+    id: 'web',
+    title: 'Websites',
+    text: 'Crawls the site and checks TLS, security headers, cookies, CORS, exposed files, leaked keys, vulnerable JavaScript libraries and WordPress plugins.',
+    command: 'caliper example.com',
   },
   {
-    id: 'languages',
-    wireframe: 'cube',
-    title: 'Languages',
-    items: ['Python', 'TypeScript', 'C / C++', 'MATLAB', 'Java', 'Kotlin', 'SQL', 'Bash'],
+    id: 'email',
+    title: 'Email and DNS',
+    text: 'Checks SPF, DMARC, DKIM, CAA, DNSSEC and MTA-STS to see whether email can be faked in the domain’s name. No mail is sent.',
+    command: 'caliper recon example.com',
+  },
+  {
+    id: 'network',
+    title: 'Office networks',
+    text: 'Lists the devices and services on a private range, and flags Telnet, FTP, Remote Desktop, VNC and reachable databases. It never tries a password.',
+    command: 'caliper network 192.168.1.0/24 --out client.caliper.json',
+  },
+  {
+    id: 'apk',
+    title: 'Android apps',
+    text: 'Inspects an APK for manifest, permission and hardcoded-secret risks.',
+    command: 'caliper apk app.apk',
+  },
+  {
+    id: 'cloud',
+    title: 'Cloud and infrastructure as code',
+    text: 'Checks Terraform, Docker, Kubernetes and Firebase files offline, or reads the settings of cloud resources you name. Changes nothing.',
+    command: 'caliper cloud-audit --iac ./infra',
+  },
+  {
+    id: 'auth',
+    title: 'Access between accounts',
+    text: 'Compares what two signed-in users and a visitor can read, to find data shown to the wrong person. Sends GET requests only.',
+    command: 'caliper auth-diff https://example.com --authorized-by "Owner"',
+  },
+  {
+    id: 'gate',
+    title: 'CI gates',
+    text: 'Passes or fails a build on the project’s grade, score or findings, with a GitHub Action included.',
+    command: 'caliper gate example.com.caliper.json --min-grade B',
+  },
+  {
+    id: 'proof',
+    title: 'Signed proof',
+    text: 'Signs a certificate of the results with Ed25519. Anyone holding the public key can check it offline.',
+    command: 'caliper proof sign example.com.caliper.json --out proof.json',
+  },
+];
+
+export interface CoreSkill {
+  name: string;
+  /** Where it was used, so every skill can be traced. */
+  from: string;
+}
+
+export const CORE_SKILLS: CoreSkill[] = [
+  { name: 'Rust', from: 'Caliper, Crucible, Canopy' },
+  { name: 'Automated security auditing', from: 'Caliper: web, email and DNS, network' },
+  { name: 'CVSS v3.1 and vulnerability assessment', from: 'Caliper, Cybersecurity Automation' },
+  { name: 'OWASP Top 10 and auth hardening', from: 'Google Developer Group, Complete Cinema' },
+  { name: 'Wireshark', from: 'Google Developer Group' },
+  { name: 'Burp Suite', from: 'Google Developer Group' },
+  { name: 'PTES and STRIDE threat modelling', from: 'Cybersecurity Automation' },
+  { name: 'Nmap and TCP recon', from: 'Cybersecurity Automation' },
+  { name: 'Kali Linux and Nessus', from: 'Cybersecurity Automation' },
+];
+
+export interface SkillGroup {
+  id: string;
+  title: string;
+  from: string;
+  items: string[];
+}
+
+export const ACCESSORY_SKILLS: SkillGroup[] = [
+  {
+    id: 'web',
+    title: 'UI/UX and web engineering',
+    from: 'Social Conclave, Complete Cinema, this site',
+    items: ['TypeScript', 'React', 'Vite', 'WebGL2 / GLSL', 'UI/UX design', 'Responsive, mobile-first systems', 'HTML & CSS'],
+  },
+  {
+    id: 'backend',
+    title: 'Backend and data',
+    from: 'Complete Cinema, Tech Mahindra, Cybersecurity Automation',
+    items: ['Node.js', 'Python', 'Flask', 'PHP', 'MySQL', 'SQLite', 'Hardened REST APIs'],
   },
   {
     id: 'systems',
-    wireframe: 'orbits',
-    title: 'Compilers & signals',
-    items: [
-      'Lexers & recursive descent parsers',
-      'Tree-walking interpreters',
-      'Web Workers',
-      'POSIX sockets',
-      'YIN pitch tracking',
-      'TD-PSOLA',
-      'STFT & Wiener filtering',
-    ],
-  },
-  {
-    id: 'web',
-    wireframe: 'lattice',
-    title: 'Web & data',
-    items: ['React', 'Vite', 'Node.js', 'Express', 'Flask', 'MySQL', 'MongoDB', 'SQLite', 'Pinecone'],
-  },
-  {
-    id: 'ml',
-    wireframe: 'nodes',
-    title: 'Machine learning',
-    items: ['Scikit-learn', 'Random Forest', 'Isolation Forest', 'RAG pipelines', 'LangGraph'],
+    title: 'Systems, compilers, ML and DSP',
+    from: 'bolt-lang, Vocal Pitch Corrector, Cybersecurity Automation',
+    items: ['C / C++', 'Lexers, parsers and interpreters', 'Web Workers', 'MATLAB / DSP', 'Scikit-learn'],
   },
 ];
 
+/** Exactly the roles on LinkedIn, newest first. */
 export const EXPERIENCE: ExperienceEntry[] = [
   {
+    id: 'carapace',
+    org: 'Carapace',
+    kind: 'Self-employed',
+    role: 'Founder',
+    period: 'Dec 2026 – Present',
+    current: true,
+    location: 'Mumbai, Maharashtra, India · On-site',
+    summary: 'Building automated web, email and network security for businesses, in Rust.',
+    highlights: [
+      'Caliper measures: a source-available auditing engine with a command line tool, a native desktop app and CVSS v3.1 reports.',
+      'Crucible fixes: in-house automated remediation, from an approved plan.',
+      'Canopy guards: in-house, v0.1, in testing and not for sale.',
+    ],
+    stack: ['Rust', 'Web security', 'Email and DNS security', 'Network security', 'CVSS v3.1'],
+    url: 'https://www.carapacesystems.com',
+  },
+  {
     id: 'social-conclave',
-    org: 'Social Conclave MPSTME',
-    fullOrg: 'Social Conclave · SVKM NMIMS MPSTME',
-    monogram: 'SC',
-    tone: 'mint',
+    org: 'Social Conclave',
     role: 'Tech Executive',
     period: 'Sep 2026 – Present',
     current: true,
-    location: 'Mumbai',
-    summary:
-      "Run the tech behind NMIMS MPSTME's flagship social impact conference: the website, registrations and live deployments.",
+    location: 'Mumbai, Maharashtra, India',
+    summary: 'Leading tech for NMIMS MPSTME’s flagship social impact conference.',
     highlights: [
-      'Built the conference web platform with semantic HTML, a custom CSS token scale and layered SVG systems.',
-      'Coordinate live registration workflows, digital operations and production deployments.',
-      'Keep the front end dependency-free, fast and accessible on desktop and mobile.',
+      'Build and run the conference web platform.',
+      'Coordinate live registrations, digital operations and production deployments.',
+      'Keep the front end fast and accessible on desktop and mobile.',
     ],
-    stack: ['HTML & CSS', 'SVG', 'Web architecture', 'Digital ops'],
+    stack: ['HTML & CSS', 'Web architecture', 'Accessibility', 'Digital operations'],
   },
   {
     id: 'gdg',
-    org: 'GDG on Campus MPSTME',
-    fullOrg: 'Google Developer Group on Campus · SVKM NMIMS MPSTME',
-    monogram: 'GDG',
-    tone: 'teal',
+    org: 'Google Developer Group on Campus SVKM NMIMS MPSTME Mumbai',
+    kind: 'Part-time',
     role: 'Cybersecurity Executive',
     period: 'Aug 2026 – Present',
     current: true,
-    location: 'Mumbai',
-    summary:
-      "Lead the cybersecurity side of the campus developer community: teaching students to build securely and keeping our event platforms hard to break.",
+    location: 'Mumbai, Maharashtra, India · Hybrid',
+    summary: 'Leading campus cybersecurity initiatives.',
     highlights: [
-      'Run hands-on sessions on secure coding, common web vulnerabilities and safe Git practices.',
-      'Harden the hackathon platforms and participant onboarding flows the chapter runs on.',
-      'Set security baselines for tooling and review student projects for weak spots before they ship.',
+      'Run secure coding workshops built around the OWASP Top 10.',
+      'Analyse network and web traffic with Wireshark and Burp Suite.',
+      'Harden event platforms and review student projects for weak spots.',
     ],
-    stack: ['Secure coding', 'OWASP Top 10', 'Security reviews', 'Workshops'],
+    stack: ['OWASP Top 10', 'Wireshark', 'Burp Suite', 'Secure coding'],
   },
   {
     id: 'complete-cinema',
     org: 'Complete Cinema',
-    fullOrg: 'Complete Cinema · Digital media publishing',
-    monogram: 'CC',
-    tone: 'bone',
-    role: 'Web Development Intern',
-    period: 'May 2026 – Jul 2026',
-    location: 'Mumbai',
-    summary:
-      'Worked on a production media site: PHP modules, WordPress and Node.js services, from front end to auth.',
+    kind: 'Part-time',
+    role: 'Web Developer',
+    period: 'Aug 2025 – Jul 2026',
+    location: 'Mumbai, Maharashtra, India · Hybrid',
+    summary: 'Worked on a production digital media platform, from interface design to authentication.',
     highlights: [
-      'Sped up media delivery by optimising database queries and content caching.',
-      'Hardened authentication handshakes and added strict server-side validation on form endpoints.',
-      'Shipped front-end releases with zero layout shift on media-heavy pages.',
+      'Designed user experience and interfaces, and shipped media-heavy pages with zero layout shift.',
+      'Built on Node.js, PHP and WordPress, with MySQL query optimisation and content caching.',
+      'Hardened authentication and added server-side validation to form endpoints.',
     ],
-    stack: ['Node.js', 'PHP', 'MySQL', 'Auth hardening', 'Performance'],
+    stack: ['User Experience (UX)', 'User Interface Design', 'Node.js', 'PHP', 'WordPress', 'MySQL'],
   },
   {
-    id: 'isa',
-    org: 'ISA Tech MPSTME',
-    fullOrg: 'International Society of Automation · MPSTME',
-    monogram: 'ISA',
-    tone: 'amber',
-    role: 'Web Design & Development',
-    period: 'Mar 2025 – Sep 2025',
-    location: 'Mumbai',
-    summary:
-      'Designed UI prototypes in Figma and built responsive event registration portals in React.',
-    highlights: [
-      'Built event registration portals with real-time participant tracking.',
-      'Turned technical automation topics into accessible, mobile-ready React interfaces.',
-      'Standardised reusable layout patterns across several committee launches.',
-    ],
-    stack: ['React', 'Figma', 'Bootstrap', 'UI design'],
-  },
-  {
-    id: 'execelia',
-    org: 'Execelia Studios',
-    fullOrg: 'Execelia Studios · Independent game development',
-    monogram: 'EX',
-    tone: 'mint',
-    role: 'Beta Tester & Contributor',
-    period: 'Feb 2024',
-    location: 'Remote',
-    summary:
-      'Beta-tested the horror game Elhosea: hunted down performance bottlenecks, physics glitches and memory leaks.',
-    highlights: [
-      'Wrote debug patches and optimisation scripts in Godot to hold 60 FPS on Windows hardware.',
-      'Documented reliable reproduction steps for memory leaks and collision bugs before release.',
-      'Profiled asset streaming spikes to smooth frame pacing during scene transitions.',
-    ],
-    stack: ['Godot', 'Profiling', 'QA', 'Windows'],
+    id: 'tech-mahindra',
+    org: 'Tech Mahindra',
+    kind: 'Internship',
+    role: 'Intern',
+    period: 'Jul 2023',
+    location: 'Mumbai, Maharashtra, India · On-site',
+    summary: 'Software engineering internship working with Node.js.',
+    highlights: [],
+    stack: ['Node.js'],
   },
 ];
 
 export const PROJECTS: ProjectEntry[] = [
   {
     id: 'threat-detection',
-    index: '01',
     title: 'Cybersecurity Automation',
     domain: 'Pentest audit · Security tooling · ML',
-    year: '2026',
     tagline:
       'Built for my Cybersecurity and Ethical Hacking with Applied AI course (iHub DivyaSampark, IIT Roorkee). I wrote my own recon and threat-intel tools, audited a deliberately vulnerable lab network end to end, and hardened a Flask API against a full threat model.',
     shortSummary:
@@ -287,8 +339,6 @@ export const PROJECTS: ProjectEntry[] = [
     stack: ['Python', 'Nmap', 'Nessus', 'Scikit-learn', 'Flask', 'VirusTotal v3'],
     metric: { value: '9.8', label: 'Critical CVSS found' },
     repoUrl: 'https://github.com/4aru5h/Cybersecurity-Automation-And-Intelligent-Threat-Detection',
-    image: '/img/threat-audit.svg',
-    imageAlt: 'Lab audit chart with the critical findings highlighted in red',
     modes: [
       {
         id: 'recon',
@@ -333,10 +383,8 @@ export const PROJECTS: ProjectEntry[] = [
   },
   {
     id: 'bolt-lang',
-    index: '02',
     title: 'bolt-lang',
     domain: 'Programming language · Browser playground',
-    year: '2026',
     tagline:
       'A small dynamically typed language I built from scratch in TypeScript to understand how lexers, parsers and interpreters actually work. You can write and run it in the browser playground.',
     shortSummary:
@@ -353,8 +401,6 @@ export const PROJECTS: ProjectEntry[] = [
     repoUrl: 'https://github.com/4aru5h/bolt-lang',
     liveUrl: 'https://boltlang.vercel.app',
     liveLabel: 'Try the playground',
-    image: '/img/bolt-ast.svg',
-    imageAlt: 'A bolt-lang syntax tree, from source to the interpreter',
     modes: [
       {
         id: 'source',
@@ -401,10 +447,8 @@ export const PROJECTS: ProjectEntry[] = [
   },
   {
     id: 'vocal-pitch-corrector',
-    index: '03',
     title: 'Vocal Pitch Corrector',
     domain: 'Digital signal processing · MATLAB',
-    year: '2026',
     tagline:
       'Auto-tune built from first principles for my Signals and Systems coursework. Every stage is written by hand in base MATLAB, with no Signal Processing or Audio Toolbox, and it comes with a desktop app to hear the before and after.',
     shortSummary:
@@ -419,8 +463,6 @@ export const PROJECTS: ProjectEntry[] = [
     stack: ['MATLAB', 'YIN', 'TD-PSOLA', 'Wiener filter', 'STFT'],
     metric: { value: '91.4%', label: 'Pitch error cut' },
     repoUrl: 'https://github.com/4aru5h/sns-vocal-pitch-corrector',
-    image: '/img/vocal-retune.svg',
-    imageAlt: 'A sung pitch curve snapping to a staircase of in-key notes',
     modes: [
       {
         id: 'yin',

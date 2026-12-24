@@ -1,175 +1,107 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { IDENTITY } from '../data/portfolio';
-import { useActiveSection } from '../hooks/useActiveSection';
-import { useLiveClock } from '../hooks/useLiveClock';
-import { ArrowRight, GitHub, LinkedIn, Logo, Mail } from './Icons';
-import { ResumeButton } from './ResumeButton';
+import { useEffect, useRef, useState } from 'react';
+import { CARAPACE, IDENTITY, RESUME_URL } from '../data/portfolio';
+import { ArrowRight, ArrowUpRight, Download, Mail } from './Icons';
 
-export const NAV_ITEMS = [
-  { id: 'work', label: 'Work' },
+const NAV = [
+  { id: 'carapace', label: 'Carapace' },
   { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'work', label: 'Other work' },
   { id: 'about', label: 'About' },
-  { id: 'toolbox', label: 'Toolbox' },
   { id: 'contact', label: 'Contact' },
 ];
 
-const SECTION_IDS = NAV_ITEMS.map((n) => n.id);
+/** The section under the upper part of the screen. */
+function useActive(): string | null {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const seen = new Set<string>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) seen.add(e.target.id);
+          else seen.delete(e.target.id);
+        }
+        setActive([...NAV].reverse().find((n) => seen.has(n.id))?.id ?? null);
+      },
+      { rootMargin: '-25% 0px -70% 0px' },
+    );
+    for (const n of NAV) {
+      const el = document.getElementById(n.id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
+  return active;
+}
 
 export function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const active = useActiveSection(SECTION_IDS);
-  const { ist } = useLiveClock();
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLDivElement>(null);
+  const active = useActive();
+  const menu = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
 
+  // The sheet is for small screens; widening the window puts it away.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const wide = window.matchMedia('(min-width: 1000px)');
+    const shut = () => {
+      if (wide.matches) menu.current?.close();
+    };
+    wide.addEventListener('change', shut);
+    return () => wide.removeEventListener('change', shut);
   }, []);
 
-  // Scroll lock, focus trap and Escape while the mobile menu is open.
-  useEffect(() => {
-    if (!menuOpen) return;
-    const drawer = drawerRef.current;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    drawer?.querySelector<HTMLElement>('a, button')?.focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
-        toggleRef.current?.focus();
-        return;
-      }
-      if (e.key !== 'Tab' || !drawer) return;
-      const focusables = [
-        toggleRef.current,
-        ...Array.from(drawer.querySelectorAll<HTMLElement>('a, button')),
-      ].filter(Boolean) as HTMLElement[];
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    const onResize = () => {
-      if (window.innerWidth > 860) setMenuOpen(false);
-    };
-
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', onResize);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [menuOpen]);
-
-  const closeMenu = () => setMenuOpen(false);
+  const show = () => {
+    menu.current?.showModal();
+    setOpen(true);
+  };
+  const close = () => menu.current?.close();
 
   return (
-    <>
-      <header className={`site-header ${scrolled || menuOpen ? 'is-scrolled' : ''}`}>
-        <div className="header-grid">
-          <a href="#top" className="header-mark" aria-label={`${IDENTITY.name}, back to top`} onClick={closeMenu}>
-            <Logo size={26} />
+    <header className="top">
+      <a href="#top" className="wordmark" aria-label={`${IDENTITY.name}, back to top`}>
+        4aru5h
+      </a>
+      <nav className="top-nav" aria-label="Primary">
+        {NAV.map((n) => (
+          <a key={n.id} href={`#${n.id}`} aria-current={active === n.id ? 'location' : undefined}>
+            {n.label}
           </a>
+        ))}
+      </nav>
+      <a href={CARAPACE.url} target="_blank" rel="noopener noreferrer" className="top-out">
+        <span>{CARAPACE.host}</span>
+        <ArrowUpRight size={16} />
+      </a>
+      <button type="button" className="top-menu" aria-haspopup="dialog" aria-expanded={open} onClick={show}>
+        Menu
+      </button>
 
-          <div className="header-meta">
-            <span className="header-name">{IDENTITY.name}</span>
-            <span className="header-clock">
-              <span className="status-dot" aria-hidden="true" />
-              Mumbai · {ist} IST
-            </span>
-          </div>
-
-          <nav className="header-nav" aria-label="Primary">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={`nav-link ${active === item.id ? 'is-active' : ''}`}
-                aria-current={active === item.id ? 'location' : undefined}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <ResumeButton className="header-cta" label="Résumé" iconAfter={false} />
-          <a href={`mailto:${IDENTITY.email}`} className="header-cta header-cta-mint">
-            <Mail size={16} />
-            <span>Email me</span>
-          </a>
-
-          <button
-            ref={toggleRef}
-            type="button"
-            className={`menu-toggle ${menuOpen ? 'is-open' : ''}`}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span className="menu-toggle-bar" />
-            <span className="menu-toggle-bar" />
+      <dialog ref={menu} className="sheet" aria-label="Menu" onClose={() => setOpen(false)}>
+        <div className="sheet-head">
+          <span className="wordmark">4aru5h</span>
+          <button type="button" className="top-menu" onClick={close}>
+            Close
           </button>
         </div>
-        <span className="scroll-progress" aria-hidden="true" />
-      </header>
-
-      <div
-        id="mobile-menu"
-        ref={drawerRef}
-        className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Site menu"
-        hidden={!menuOpen}
-      >
-        <nav className="mobile-menu-links" aria-label="Mobile">
-          {NAV_ITEMS.map((item, i) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={`mobile-menu-link ${active === item.id ? 'is-active' : ''}`}
-              style={{ '--i': i } as CSSProperties}
-              onClick={closeMenu}
-            >
-              <span className="mobile-menu-index">0{i + 1}</span>
-              <span>{item.label}</span>
+        <nav className="sheet-nav" aria-label="Menu">
+          {NAV.map((n) => (
+            <a key={n.id} href={`#${n.id}`} onClick={close}>
+              <span>{n.label}</span>
               <ArrowRight size={22} />
             </a>
           ))}
         </nav>
-        <div className="mobile-menu-foot">
-          <div className="mobile-menu-ctas">
-            <a href={`mailto:${IDENTITY.email}`} className="bar bar-mint" onClick={closeMenu}>
-              <span>Email me</span>
-              <Mail size={18} />
-            </a>
-            <ResumeButton className="bar" onDone={closeMenu} />
-          </div>
-          <div className="mobile-menu-socials">
-            <a href={IDENTITY.github} target="_blank" rel="noopener noreferrer" className="icon-link">
-              <GitHub size={18} />
-              <span>GitHub</span>
-            </a>
-            <a href={IDENTITY.linkedin} target="_blank" rel="noopener noreferrer" className="icon-link">
-              <LinkedIn size={18} />
-              <span>LinkedIn</span>
-            </a>
-          </div>
+        <div className="sheet-foot">
+          <a href={`mailto:${IDENTITY.email}`} className="btn btn-line">
+            <span>Email me</span>
+            <Mail size={18} />
+          </a>
+          <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+            <span>Résumé</span>
+            <Download size={18} />
+          </a>
         </div>
-      </div>
-    </>
+      </dialog>
+    </header>
   );
 }
