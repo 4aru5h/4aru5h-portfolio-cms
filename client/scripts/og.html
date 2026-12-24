@@ -25,6 +25,11 @@
     <script type="module">
       import '@fontsource-variable/archivo/wdth.css';
       import { mountField } from '/src/gl/field.ts';
+      // The photograph is taken on a sped-up clock, so compile the shader in one go instead of in the background
+      const ext = WebGL2RenderingContext.prototype.getExtension;
+      WebGL2RenderingContext.prototype.getExtension = function (name) {
+        return name === 'KHR_parallel_shader_compile' ? null : ext.call(this, name);
+      };
       mountField(document.querySelector('canvas'), { intro: false });
     </script>
   </body>
