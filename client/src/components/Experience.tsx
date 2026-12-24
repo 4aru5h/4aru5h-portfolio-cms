@@ -1,69 +1,41 @@
-import { EXPERIENCE, type ExperienceEntry } from '../data/portfolio';
-import { ArrowUpRight } from './Icons';
-
-function Heading({ entry }: { entry: ExperienceEntry }) {
-  return (
-    <>
-      <span className="role-when">
-        <span>{entry.period}</span>
-        {entry.kind && <span>{entry.kind}</span>}
-      </span>
-      <h3 className="role-title">
-        <strong>{entry.role}</strong>
-        <span>{entry.org}</span>
-      </h3>
-    </>
-  );
-}
-
-function Detail({ entry }: { entry: ExperienceEntry }) {
-  return (
-    <div className="role-detail fold">
-      <p className="role-place">{entry.location}</p>
-      <div className="role-copy">
-        <p className="role-summary">{entry.summary}</p>
-        {entry.highlights.length > 0 && (
-          <ul className="points">
-            {entry.highlights.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
-        )}
-        <p className="role-stack">{entry.stack.join(', ')}</p>
-        {entry.url && (
-          <a href={entry.url} target="_blank" rel="noopener noreferrer" className="btn btn-paper">
-            <span>Visit Carapace</span>
-            <ArrowUpRight size={18} />
-          </a>
-        )}
-      </div>
-    </div>
-  );
-}
+import { EXPERIENCE } from '../data/portfolio';
 
 export function Experience() {
-  const [flagship, ...others] = EXPERIENCE;
   return (
-    <section id="experience" className="experience" aria-labelledby="experience-title">
-      <h2 id="experience-title">Experience</h2>
-      <ol className="roles">
-        <li className="role role-flagship">
-          <div className="role-row">
-            <Heading entry={flagship} />
-          </div>
-          <Detail entry={flagship} />
-        </li>
-        {others.map((e) => (
-          <li key={e.id} className="role">
-            <details>
-              <summary className="role-row">
-                <Heading entry={e} />
-              </summary>
-              <Detail entry={e} />
+    <section id="experience" className="xp" data-ground="carbon" aria-labelledby="xp-title">
+      <h2 id="xp-title" className="head">
+        Where I’ve worked
+      </h2>
+      <div className="xp-list">
+        {EXPERIENCE.map((e) => {
+          const top = (
+            <>
+              <span className="xp-org">{e.org.replace(/^(Google Developer Group).*/, '$1')}</span>
+              <span className="xp-role">{e.role}</span>
+              <time className={e.current ? 'is-now' : undefined}>{e.period}</time>
+            </>
+          );
+          return (
+            <details key={e.id} name="xp">
+              <summary>{top}</summary>
+              <div className="xp-body">
+                <p>{e.summary}</p>
+                {e.highlights.length > 0 && (
+                  <ul>
+                    {e.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="xp-where">
+                  {e.org.startsWith('Google') && `${e.org}. `}
+                  {[e.kind, e.location].filter(Boolean).join(', ')}
+                </p>
+              </div>
             </details>
-          </li>
-        ))}
-      </ol>
+          );
+        })}
+      </div>
     </section>
   );
 }

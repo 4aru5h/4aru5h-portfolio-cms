@@ -17,12 +17,6 @@ function base({ size = 16, ...rest }: IconProps) {
   };
 }
 
-export const ArrowRight = (p: IconProps) => (
-  <svg {...base(p)}>
-    <path d="M4 12h15M13 6l6 6-6 6" />
-  </svg>
-);
-
 export const ArrowUpRight = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M7 17 17 7M8 7h9v9" />
@@ -38,13 +32,6 @@ export const ArrowDown = (p: IconProps) => (
 export const Download = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-  </svg>
-);
-
-export const Mail = (p: IconProps) => (
-  <svg {...base(p)}>
-    <path d="M3 6h18v12H3z" />
-    <path d="m3 7 9 6 9-6" />
   </svg>
 );
 
@@ -70,24 +57,5 @@ export const GitHub = ({ size = 16, ...rest }: IconProps) => (
 export const LinkedIn = ({ size = 16, ...rest }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden focusable={false} {...rest}>
     <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.83v1.5h.05c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.14v5.42h-4v-4.8c0-1.15-.02-2.62-1.6-2.62-1.6 0-1.84 1.25-1.84 2.54v4.88h-4V9.75Z" />
-  </svg>
-);
-
-/** Carapace's mark, from carapace/brand/carapace-mark-reversed.svg. The lit bar is the scanner. */
-const BARS: [x: number, y: number, width: number][] = [
-  [14.7, 2.5, 18.6],
-  [8.47, 8.9, 31.06],
-  [6.1, 15.3, 35.81],
-  [5.5, 21.7, 37],
-  [6.1, 28.1, 35.81],
-  [8.47, 34.5, 31.06],
-  [14.7, 40.9, 18.6],
-];
-
-export const CarapaceMark = ({ size, className }: { size?: number; className?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="currentColor" className={className} aria-hidden focusable={false}>
-    {BARS.map(([x, y, width], i) => (
-      <rect key={y} x={x} y={y} width={width} height="4.6" rx="2.3" fill={i === 2 ? 'var(--lit)' : undefined} />
-    ))}
   </svg>
 );

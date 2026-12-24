@@ -40,7 +40,7 @@ const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 const link = (url, text = bare(url)) => `<a href="${esc(url)}">${esc(text)}</a>`;
 const list = (items) => (items.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : '');
 
-function resume({ IDENTITY, EDUCATION, EXPERIENCE, PROJECTS, CORE_SKILLS, ACCESSORY_SKILLS }) {
+function resume({ IDENTITY, EXPERIENCE, PROJECTS, CORE_SKILLS, ACCESSORY_SKILLS }) {
   const font = fs.readFileSync(path.join(root, 'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2'));
   const row = (left, right) => `<div class="row"><h3>${left}</h3><span>${esc(right)}</span></div>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(IDENTITY.name)}, résumé</title><style>
@@ -69,7 +69,6 @@ function resume({ IDENTITY, EDUCATION, EXPERIENCE, PROJECTS, CORE_SKILLS, ACCESS
       <p>${esc(p.shortSummary)} <span class="meta">${link(p.repoUrl)}</span></p></article>`).join('')}
     <h2>Skills</h2><p><b>Security engineering:</b> ${esc(CORE_SKILLS.map((s) => s.name).join(', '))}</p>
     ${ACCESSORY_SKILLS.map((g) => `<p><b>${esc(g.title)}:</b> ${esc(g.items.join(', '))}</p>`).join('')}
-    <h2>Education</h2>${row(`${esc(EDUCATION.degree)} <em>${esc(EDUCATION.school)}, ${esc(EDUCATION.location)}</em>`, EDUCATION.period)}
   </body></html>`;
 }
 
@@ -81,7 +80,7 @@ try {
 
   await chrome(page('resume.html', resume(data)), '--no-pdf-header-footer', `--print-to-pdf=${out('Aarush-Sharma-Resume.pdf')}`);
 
-  // Reduced motion makes the shell draw its one still frame.
+  // Reduced motion makes the dots stand still.
   await chrome(`${base}scripts/og.html`, '--force-prefers-reduced-motion', '--window-size=1200,630', '--virtual-time-budget=15000', `--screenshot=${out('og.png')}`);
 
   const icon = fs.readFileSync(out('favicon.svg'), 'utf8');

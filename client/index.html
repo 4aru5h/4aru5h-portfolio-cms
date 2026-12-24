@@ -27,7 +27,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Aarush Sharma, founder of Carapace, beside a shell of white armour plates with one ring in electric blue."
+      content="The handle 4aru5h in large halftone letters, over the words: I build software from scratch, then try to break it."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Aarush Sharma · Founder of Carapace" />
@@ -53,7 +53,6 @@
           "url": "https://www.carapacesystems.com",
           "founder": { "@type": "Person", "name": "Aarush Sharma" }
         },
-        "affiliation": { "@type": "CollegeOrUniversity", "name": "SVKM NMIMS MPSTME" },
         "address": { "@type": "PostalAddress", "addressLocality": "Mumbai", "addressRegion": "Maharashtra", "addressCountry": "IN" },
         "knowsAbout": ["Rust", "Web security", "Email and DNS security", "Network security", "Vulnerability assessment", "Systems engineering"],
         "sameAs": ["https://github.com/4aru5h", "https://www.linkedin.com/in/4aru5h"]
@@ -62,6 +61,14 @@
 
     <meta name="theme-color" content="#0a0a0a" />
     <meta name="color-scheme" content="dark" />
+    <script>
+      // Before first paint: will the opening play? If the page's code never arrives, let everything show.
+      (function (r) {
+        if (location.hash || scrollY > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches || !window.WebGL2RenderingContext) return;
+        r.classList.add('intro');
+        setTimeout(function () { r.classList.remove('intro', 'intro-break'); }, 5500);
+      })(document.documentElement);
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

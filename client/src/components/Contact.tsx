@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { CARAPACE, IDENTITY, RESUME_URL } from '../data/portfolio';
+import { away } from '../lib';
+import { Stage } from './Field';
 import { ArrowUpRight, Check, Copy, Download, GitHub, LinkedIn } from './Icons';
 
 export function Contact() {
@@ -13,46 +15,37 @@ export function Contact() {
       window.location.href = `mailto:${IDENTITY.email}`;
     }
   };
-
   return (
-    <footer id="contact" className="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Get in touch</h2>
-      <div className="contact-mail">
-        <a href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}</a>
-        <button type="button" className="btn btn-line" onClick={copy}>
+    <footer id="contact" className="contact" data-ground="mint" aria-labelledby="contact-title">
+      <h2 id="contact-title" className="contact-title">
+        Got something I should try to break?
+      </h2>
+      <a className="contact-mail" href={`mailto:${IDENTITY.email}`}>
+        {IDENTITY.email}
+      </a>
+      <div className="bars contact-bars">
+        <button type="button" className="bar bar-dark" onClick={copy}>
           <span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
-          {copied ? <Check size={18} /> : <Copy size={18} />}
+          {copied ? <Check size={20} /> : <Copy size={20} />}
         </button>
+        <a href={RESUME_URL} {...away} className="bar">
+          <span>Résumé</span>
+          <Download size={20} />
+        </a>
+        <a href={IDENTITY.linkedin} {...away} className="bar">
+          <span>LinkedIn</span>
+          <LinkedIn size={20} />
+        </a>
+        <a href={IDENTITY.github} {...away} className="bar">
+          <span>GitHub</span>
+          <GitHub size={20} />
+        </a>
+        <a href={CARAPACE.url} {...away} className="bar">
+          <span>Carapace</span>
+          <ArrowUpRight size={20} />
+        </a>
       </div>
-      <ul className="contact-links">
-        <li>
-          <a href={CARAPACE.url} target="_blank" rel="noopener noreferrer">
-            <span>Get a business checked by Carapace</span>
-            <ArrowUpRight size={20} />
-          </a>
-        </li>
-        <li>
-          <a href={IDENTITY.linkedin} target="_blank" rel="noopener noreferrer">
-            <span>LinkedIn</span>
-            <LinkedIn size={20} />
-          </a>
-        </li>
-        <li>
-          <a href={IDENTITY.github} target="_blank" rel="noopener noreferrer">
-            <span>GitHub</span>
-            <GitHub size={20} />
-          </a>
-        </li>
-        <li>
-          <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
-            <span>Résumé (PDF)</span>
-            <Download size={20} />
-          </a>
-        </li>
-      </ul>
-      <p className="contact-word" aria-hidden="true">
-        {IDENTITY.handle}
-      </p>
+      <Stage scene="word-end" className="contact-stage" />
       <p className="contact-note">
         {/* the prerendered year can be older than the visitor's */}
         <span suppressHydrationWarning>

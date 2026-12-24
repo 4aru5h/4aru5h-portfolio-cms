@@ -9,6 +9,8 @@ export interface Engine {
   verb: string;
   status: string;
   body: string;
+  /** One line for the home page. */
+  short: string;
   facts: [label: string, text: string][];
   command: string;
   /** What the drawing beside it shows. */
@@ -69,25 +71,14 @@ export const IDENTITY = {
   role: 'Founder of Carapace',
   discipline: 'Security & systems engineer',
   location: 'Mumbai, India',
-  email: 'iamaarushmohan@gmail.com',
+  email: 'audit@carapacesystems.com',
   github: 'https://github.com/4aru5h',
   linkedin: 'https://www.linkedin.com/in/4aru5h',
   liveSite: 'https://4aru5h.in',
   lead: 'I build automated web, email and network security for businesses, in Rust.',
   resumeSummary:
-    'Security and systems engineer, and founder of Carapace, which builds automated web, email and network security for businesses in Rust. Computer engineering undergraduate at NMIMS MPSTME. Runs technology for Social Conclave and cybersecurity for Google Developer Group on Campus.',
-  about: [
-    'I learn best by building something from nothing and then trying to break it. A port scanner teaches you more about TCP than any lecture, and writing a parser teaches you why languages are shaped the way they are.',
-    'Carapace is where that habit became a company. Alongside it I run tech for Social Conclave and lead cybersecurity for the Google Developer Group on Campus at NMIMS MPSTME.',
-  ],
+    'Security and systems engineer, and founder of Carapace, which builds automated web, email and network security for businesses in Rust. Runs technology for Social Conclave and cybersecurity for Google Developer Group.',
 } as const;
-
-export const EDUCATION = {
-  school: 'SVKM NMIMS MPSTME',
-  degree: 'B.Tech Integrated, Computer Engineering',
-  location: 'Mumbai, India',
-  period: 'Class of 2029',
-};
 
 export const CARAPACE = {
   name: 'Carapace',
@@ -106,6 +97,7 @@ export const ENGINES: Engine[] = [
     verb: 'Measure',
     status: 'Source-available',
     body: 'A security auditing engine that runs as a command line tool and a native desktop app. It reads what a website, email domain or office network already exposes, scores each finding with CVSS v3.1, and explains it in plain language.',
+    short: 'Reads what a website, email domain or office network already exposes, and scores each finding with CVSS v3.1.',
     facts: [
       ['Reports', 'PDF, HTML and SARIF. Plain language for the owner, CVSS vectors and full evidence for the developer.'],
       ['Limits', 'It never submits forms, guesses passwords or sends attack payloads.'],
@@ -120,6 +112,7 @@ export const ENGINES: Engine[] = [
     verb: 'Fix',
     status: 'In-house',
     body: 'Carapace’s automated remediation engine. The client approves one sealed plan, and Crucible makes only the changes that plan lists.',
+    short: 'The client approves one sealed plan. Crucible makes only the changes on it, then Caliper checks every one.',
     facts: [
       ['Before', 'Current settings are saved to disk before the first change.'],
       ['After', 'Caliper visits every finding again. One counts as fixed only when the site’s own answer proves it.'],
@@ -134,6 +127,7 @@ export const ENGINES: Engine[] = [
     verb: 'Guard',
     status: 'v0.1, in testing, not for sale',
     body: 'A defensive guard being built to keep watch once the gaps are closed. It is designed to add up small, patient probes over weeks and slow suspicious visitors down.',
+    short: 'Being built to add up small, patient probes over weeks and slow suspicious visitors down.',
     facts: [
       ['Status', 'v0.1 and still in testing. It is not for sale and does not run on customer sites.'],
       ['Built as', 'Rust compiled to WebAssembly, for a Cloudflare Worker in front of the site.'],
@@ -284,11 +278,11 @@ export const EXPERIENCE: ExperienceEntry[] = [
     period: 'Aug 2026 – Present',
     current: true,
     location: 'Mumbai, Maharashtra, India · Hybrid',
-    summary: 'Leading campus cybersecurity initiatives.',
+    summary: 'Leading the group’s cybersecurity work.',
     highlights: [
       'Run secure coding workshops built around the OWASP Top 10.',
       'Analyse network and web traffic with Wireshark and Burp Suite.',
-      'Harden event platforms and review student projects for weak spots.',
+      'Harden event platforms and review members’ projects for weak spots.',
     ],
     stack: ['OWASP Top 10', 'Wireshark', 'Burp Suite', 'Secure coding'],
   },
@@ -320,13 +314,22 @@ export const EXPERIENCE: ExperienceEntry[] = [
   },
 ];
 
+/** The lab audit's findings, worst first. */
+export const FINDINGS: { score: string; name: string; id: string }[] = [
+  { score: '9.8', name: 'vsftpd backdoor', id: 'CVE-2011-2523' },
+  { score: '9.8', name: 'distcc command execution', id: 'CVE-2004-2687' },
+  { score: '7.5', name: 'Heartbleed', id: 'CVE-2014-0160' },
+  { score: '7.5', name: 'Open DNS zone transfer', id: 'No CVE' },
+  { score: '5.3', name: 'Telnet logins in plain text', id: 'CVE-1999-0619' },
+];
+
 export const PROJECTS: ProjectEntry[] = [
   {
     id: 'threat-detection',
     title: 'Cybersecurity Automation',
     domain: 'Pentest audit · Security tooling · ML',
     tagline:
-      'Built for my Cybersecurity and Ethical Hacking with Applied AI course (iHub DivyaSampark, IIT Roorkee). I wrote my own recon and threat-intel tools, audited a deliberately vulnerable lab network end to end, and hardened a Flask API against a full threat model.',
+      'I wrote my own recon and threat-intel tools, audited a deliberately vulnerable lab network end to end, and hardened a Flask API against a full threat model.',
     shortSummary:
       'Custom recon and ML threat-detection suite, full PTES lab audit, and a STRIDE-hardened Flask API.',
     architecture:
@@ -450,7 +453,7 @@ export const PROJECTS: ProjectEntry[] = [
     title: 'Vocal Pitch Corrector',
     domain: 'Digital signal processing · MATLAB',
     tagline:
-      'Auto-tune built from first principles for my Signals and Systems coursework. Every stage is written by hand in base MATLAB, with no Signal Processing or Audio Toolbox, and it comes with a desktop app to hear the before and after.',
+      'Auto-tune built from first principles. Every stage is written by hand in base MATLAB, with no Signal Processing or Audio Toolbox, and it comes with a desktop app to hear the before and after.',
     shortSummary:
       'Toolbox-free auto-tune in base MATLAB using YIN pitch tracking, Wiener denoising, and TD-PSOLA.',
     architecture:
