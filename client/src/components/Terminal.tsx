@@ -32,7 +32,7 @@ const COMMANDS: Record<string, (args: string[]) => Line[]> = {
     ...ENGINES.map((e) => o(`${e.name.padEnd(10)}${e.verb.padEnd(9)}${e.status}`)),
     o(CARAPACE.host, 'lit', CARAPACE.url),
   ],
-  caliper: () => [...CALIPER_CHECKS.map((c) => o(c.title)), o('github.com/4aru5h/caliper', 'lit', CARAPACE.caliperRepo)],
+  caliper: () => [...CALIPER_CHECKS.map((c) => o(c.title)), o('github.com/4aru5h/caliper-lite', 'lit', CARAPACE.caliperRepo)],
   audit: () => [
     o('caliper audit harborlane.example', 'dim'),
     o('9.8  File Manager 6.8, exploited (CISA KEV)', 'bad'),

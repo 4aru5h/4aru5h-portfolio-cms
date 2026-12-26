@@ -84,7 +84,7 @@ export const CARAPACE = {
   name: 'Carapace',
   url: 'https://www.carapacesystems.com',
   host: 'carapacesystems.com',
-  caliperRepo: 'https://github.com/4aru5h/caliper',
+  caliperRepo: 'https://github.com/4aru5h/caliper-lite',
   lead: 'Carapace checks what bots and scammers can reach on a business’s website, email and office network, fixes it, and proves the fix held.',
   detail: 'I founded it. Its three engines are built from scratch in Rust: one to measure, one to fix, one to guard.',
 } as const;
