@@ -1,66 +1,31 @@
-# 4aru5h Portfolio & CMS
+# 4aru5h.in
 
-My personal portfolio website with a built-in content management system, so I can update projects, experience, and articles through a private dashboard without touching code or redeploying.
+The source of my personal site, [4aru5h.in](https://4aru5h.in).
 
-- **Live Site:** [4aru5h.in](https://4aru5h.in)
+The whole page is drawn over one field of dots. A single WebGL2 canvas sits behind the text, and as you scroll the same dots leave one shape and build the next. Tap or click and they scatter, then come back.
 
----
+There is also a small terminal. Type `help` to see what it knows, or `audit` for a sample Caliper scan of a made-up shop.
 
-## Features
+## How it's built
 
-- **Frontend:** Responsive project and experience showcase, keyboard command palette (`Ctrl+K`), and a hidden in-browser CTF terminal.
-- **Backend:** Express API with bcrypt password hashing, session-based authentication, CSRF protection, rate limiting, and Helmet security headers.
-- **Persistence:** SQLite (`better-sqlite3` / LibSQL) storing articles, project metadata, and site configuration.
+- **Client:** React 19, TypeScript and Vite, with no 3D library. Shapes are computed in a Web Worker, and positions are pure functions of attributes and uniforms, so nothing is read back from the GPU. Pages are prerendered to HTML at build time.
+- **Server:** a small Express app that serves the build with Helmet security headers, a CORS allowlist and rate limiting.
+- **CI:** GitHub Actions runs the server tests, type-checks the client and builds it on every push.
 
----
+All the words on the site live in one file, `client/src/data/portfolio.ts`.
 
-## Tech Stack
-
-- **Client:** React 18, Vite, React Router
-- **Server:** Node.js, Express
-- **Database:** SQLite (`better-sqlite3` / LibSQL)
-- **Security:** bcrypt, express-session, Helmet, rate-limiting middleware
-
----
-
-## Local Development
+## Run it
 
 ```bash
-# Clone the repository
-git clone https://github.com/4aru5h/4aru5h-portfolio-cms.git
-cd 4aru5h-portfolio-cms
-
-# Install root, client, and server dependencies
 npm run install:all
-
-# Configure environment
 cp .env.example .env
-```
-
-Set `SESSION_SECRET`, `ADMIN_PASSWORD`, and `DATABASE_PATH` in `.env`, then run:
-
-```bash
-# Start backend server
-cd server
-npm start
-
-# In another terminal, start client
-cd client
 npm run dev
 ```
 
----
+`npm test` runs the server tests, and `npm run build` type-checks and builds the client.
 
-## Deployment
-
-Configured for deployment on Render via `render.yaml`:
-
-- **Build:** `npm run install:all && npm run build`
-- **Start:** `cd server && npm start`
-- Uses a persistent disk mount for the SQLite database so data persists across rebuilds.
-
----
+The repo's name comes from an earlier version that had its own CMS. That was removed in December 2026.
 
 ## License
 
-Distributed under the [MIT License](LICENSE).
+[MIT](LICENSE)
