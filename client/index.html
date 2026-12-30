@@ -22,12 +22,12 @@
       property="og:description"
       content="Automated web, email and network security for businesses, built in Rust. Three engines: Caliper measures, Crucible fixes, and Canopy, still in testing, guards."
     />
-    <meta property="og:image" content="https://4aru5h.in/og.png" />
+    <meta property="og:image" content="https://4aru5h.in/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The handle 4aru5h in large halftone letters, over the words: I build software from scratch, then try to break it."
+      content="The name 4aru5h as towers seen from above, going down into a deep shaft lit mint from below."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Aarush Sharma · Founder of Carapace" />
@@ -35,7 +35,7 @@
       name="twitter:description"
       content="Automated web, email and network security for businesses, built in Rust."
     />
-    <meta name="twitter:image" content="https://4aru5h.in/og.png" />
+    <meta name="twitter:image" content="https://4aru5h.in/og.jpg" />
 
     <script type="application/ld+json">
       {
@@ -44,7 +44,7 @@
         "name": "Aarush Sharma",
         "alternateName": "4aru5h",
         "url": "https://4aru5h.in/",
-        "image": "https://4aru5h.in/og.png",
+        "image": "https://4aru5h.in/og.jpg",
         "jobTitle": "Founder, Security & Systems Engineer",
         "description": "Founder of Carapace, building automated web, email and network security for businesses in Rust.",
         "worksFor": {
@@ -59,14 +59,20 @@
       }
     </script>
 
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#f2f0ea" />
     <meta name="color-scheme" content="dark" />
     <script>
-      // Before first paint: will the opening play? If the page's code never arrives, let everything show.
+      // Before first paint: can this device fall, and does the visitor want to?
       (function (r) {
-        if (location.hash || scrollY > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches || !window.WebGL2RenderingContext) return;
-        r.classList.add('intro');
-        setTimeout(function () { r.classList.remove('intro', 'intro-break'); }, 5500);
+        var falls = window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        r.classList.add(falls ? 'falls' : 'flat');
+        // The first screen comes first. Not on a reload or a link to a section: those need the whole page to find their place.
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (falls && !location.hash && nav && nav.type === 'navigate') {
+          r.classList.add('hold');
+          // if the page's own script never arrives, nothing may stay hidden
+          setTimeout(function () { r.classList.remove('hold'); }, 8000);
+        }
       })(document.documentElement);
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -79,3 +85,4 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

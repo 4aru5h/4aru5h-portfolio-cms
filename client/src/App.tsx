@@ -1,32 +1,28 @@
-import { Band } from './components/Band';
-import { Carapace } from './components/Carapace';
+import { About } from './components/About';
 import { Contact } from './components/Contact';
 import { Dock } from './components/Dock';
 import { Experience } from './components/Experience';
-import { Field } from './components/Field';
-import { Hero } from './components/Hero';
-import { Me } from './components/Me';
-import { Projects } from './components/Projects';
+import { Behind, Hero } from './components/Hero';
 import { Skills } from './components/Skills';
+import { Pins, Work } from './components/Work';
 
 export default function App() {
   return (
     <>
-      <a href="#main" className="skip-link">
+      <a href="#main" className="skip">
         Skip to content
       </a>
-      <Field />
-      <Dock />
+      <Behind />
       <main id="main" tabIndex={-1}>
         <Hero />
-        <Me />
-        <Carapace />
-        <Projects />
-        <Band />
+        <About />
+        <Work />
         <Experience />
         <Skills />
       </main>
       <Contact />
+      <Pins />
+      <Dock />
     </>
   );
 }

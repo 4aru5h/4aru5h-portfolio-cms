@@ -2,13 +2,13 @@
 
 The source of my personal site, [4aru5h.in](https://4aru5h.in).
 
-The whole page is drawn over one field of dots. A single WebGL2 canvas sits behind the text, and as you scroll the same dots leave one shape and build the next. Tap or click and they scatter, then come back.
+The page breaks where you touch it, and behind it is a shaft you fall down as you scroll. On the way: Carapace's shell, 65,535 numbered doors, a storm run by my bolt-lang interpreter, and six strings you can play. At the bottom you can put the page back together.
 
 There is also a small terminal. Type `help` to see what it knows, or `audit` for a sample Caliper scan of a made-up shop.
 
 ## How it's built
 
-- **Client:** React 19, TypeScript and Vite, with no 3D library. Shapes are computed in a Web Worker, and positions are pure functions of attributes and uniforms, so nothing is read back from the GPU. Pages are prerendered to HTML at build time.
+- **Client:** Preact, TypeScript and Vite, with raw WebGL2 and no 3D library. The shaft's light is path-traced in Blender ahead of time (`client/scripts/shaft`) and shipped as small light maps. The page is prerendered to HTML at build time, and visitors who prefer reduced motion or have no WebGL2 get still pictures instead.
 - **Server:** a small Express app that serves the build with Helmet security headers, a CORS allowlist and rate limiting.
 - **CI:** GitHub Actions runs the server tests, type-checks the client and builds it on every push.
 

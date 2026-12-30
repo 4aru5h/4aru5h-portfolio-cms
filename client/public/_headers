@@ -10,7 +10,7 @@
 /Aarush-Sharma-Resume.pdf
   Cache-Control: public, max-age=86400
 
-/og.png
+/og.jpg
   Cache-Control: public, max-age=86400
 
 /favicon.svg
@@ -29,6 +29,9 @@
   Cache-Control: public, max-age=86400
 
 /site.webmanifest
+  Cache-Control: public, max-age=86400
+
+/still/*
   Cache-Control: public, max-age=86400
 
 /img/*

@@ -60,7 +60,7 @@ const COMMANDS: Record<string, (args: string[]) => Line[]> = {
     return [o('Aarush-Sharma-Resume.pdf', 'lit', RESUME_URL)];
   },
   crucible: () => [o(ENGINES[1].body)],
-  canopy: () => [o('Canopy is v0.1, in testing and not for sale.')],
+  canopy: () => [o('Canopy is in testing and not for sale.')],
   sudo: () => [o('Permission denied. Get it in writing first.', 'bad')],
 };
 const NAMES = [...Object.keys(COMMANDS), 'clear'];
@@ -129,7 +129,7 @@ export function Terminal() {
           <div key={i} data-tone={l.tone}>
             {l.tone === 'cmd' && <span aria-hidden="true">{PROMPT} </span>}
             {l.href ? (
-              <a href={l.href} {...(/^https|\.pdf$/.test(l.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+              <a href={l.href} {...(/^https|\.pdf\b/.test(l.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                 {l.text}
               </a>
             ) : (

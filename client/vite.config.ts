@@ -24,6 +24,19 @@ function previewCacheHeaders(): Plugin {
 
 export default defineConfig({
   plugins: [react(), previewCacheHeaders()],
+  // Written as React, shipped as Preact: the page needs nothing that only React has, and it is a seventh of the size.
+  resolve: {
+    alias: {
+      'react-dom/server': 'preact-render-to-string',
+      'react-dom/client': 'preact/compat/client',
+      'react-dom': 'preact/compat',
+      'react/jsx-runtime': 'preact/jsx-runtime',
+      'react/jsx-dev-runtime': 'preact/jsx-runtime',
+      react: 'preact/compat',
+    },
+  },
+  assetsInclude: ['**/*.bin'],
+  ssr: { noExternal: ['react', 'react-dom', 'preact', 'preact-render-to-string'] },
   build: {
     cssMinify: true,
     target: 'es2022',

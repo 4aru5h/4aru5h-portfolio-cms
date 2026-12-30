@@ -1,6 +1,6 @@
 /**
- * Single source of truth: the page, the terminal, and the résumé PDF
- * (scripts/assets.mjs) all read from this file.
+ * Single source of truth: the page and the terminal both read from this file.
+ * The résumé does not: it is Aarush's own PDF, kept in public/ as it is. When it is replaced, change the date in RESUME_URL.
  */
 
 export interface Engine {
@@ -63,7 +63,8 @@ export interface ProjectEntry {
   modes: ProjectMode[];
 }
 
-export const RESUME_URL = '/Aarush-Sharma-Resume.pdf';
+/** The date is there so that nobody is handed yesterday's copy from a cache. */
+export const RESUME_URL = '/Aarush-Sharma-Resume.pdf?v=2026-12-30';
 
 export const IDENTITY = {
   name: 'Aarush Sharma',
@@ -76,8 +77,6 @@ export const IDENTITY = {
   linkedin: 'https://www.linkedin.com/in/4aru5h',
   liveSite: 'https://4aru5h.in',
   lead: 'I build automated web, email and network security for businesses, in Rust.',
-  resumeSummary:
-    'Security and systems engineer, and founder of Carapace, which builds automated web, email and network security for businesses in Rust. Runs technology for Social Conclave and cybersecurity for Google Developer Group.',
 } as const;
 
 export const CARAPACE = {
@@ -89,7 +88,7 @@ export const CARAPACE = {
   detail: 'I founded it. Its three engines are built from scratch in Rust: one to measure, one to fix, one to guard.',
 } as const;
 
-/** Canopy is v0.1 and in testing. Never describe it as for sale or as running on customer sites. */
+/** Canopy is in testing. Never describe it as for sale or as running on customer sites. */
 export const ENGINES: Engine[] = [
   {
     id: 'caliper',
@@ -125,11 +124,11 @@ export const ENGINES: Engine[] = [
     id: 'canopy',
     name: 'Canopy',
     verb: 'Guard',
-    status: 'v0.1, in testing, not for sale',
+    status: 'In testing, not for sale',
     body: 'A defensive guard being built to keep watch once the gaps are closed. It is designed to add up small, patient probes over weeks and slow suspicious visitors down.',
     short: 'Being built to add up small, patient probes over weeks and slow suspicious visitors down.',
     facts: [
-      ['Status', 'v0.1 and still in testing. It is not for sale and does not run on customer sites.'],
+      ['Status', 'Still in testing. It is not for sale and does not run on customer sites.'],
       ['Built as', 'Rust compiled to WebAssembly, for a Cloudflare Worker in front of the site.'],
       ['If it breaks', 'It is built to fail open, so visitors still reach the site.'],
     ],
@@ -250,7 +249,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     highlights: [
       'Caliper measures: a source-available auditing engine with a command line tool, a native desktop app and CVSS v3.1 reports.',
       'Crucible fixes: in-house automated remediation, from an approved plan.',
-      'Canopy guards: in-house, v0.1, in testing and not for sale.',
+      'Canopy guards: in-house, in testing and not for sale.',
     ],
     stack: ['Rust', 'Web security', 'Email and DNS security', 'Network security', 'CVSS v3.1'],
     url: 'https://www.carapacesystems.com',
@@ -314,13 +313,13 @@ export const EXPERIENCE: ExperienceEntry[] = [
   },
 ];
 
-/** The lab audit's findings, worst first. */
-export const FINDINGS: { score: string; name: string; id: string }[] = [
-  { score: '9.8', name: 'vsftpd backdoor', id: 'CVE-2011-2523' },
-  { score: '9.8', name: 'distcc command execution', id: 'CVE-2004-2687' },
-  { score: '7.5', name: 'Heartbleed', id: 'CVE-2014-0160' },
-  { score: '7.5', name: 'Open DNS zone transfer', id: 'No CVE' },
-  { score: '5.3', name: 'Telnet logins in plain text', id: 'CVE-1999-0619' },
+/** The lab audit's findings, worst first, with the port each one was found on (outputs/nessus_report.csv in the repository). */
+export const FINDINGS: { score: string; name: string; plain: string; port: number; id: string }[] = [
+  { score: '9.8', name: 'vsftpd backdoor', plain: 'a backdoor, built in', port: 21, id: 'CVE-2011-2523' },
+  { score: '9.8', name: 'distcc command execution', plain: 'runs any command it is sent', port: 3632, id: 'CVE-2004-2687' },
+  { score: '7.5', name: 'Heartbleed', plain: 'leaks what is in memory', port: 443, id: 'CVE-2014-0160' },
+  { score: '7.5', name: 'Open DNS zone transfer', plain: 'hands over the whole map', port: 53, id: 'No CVE' },
+  { score: '5.3', name: 'Telnet logins in plain text', plain: 'passwords in plain text', port: 23, id: 'CVE-1999-0619' },
 ];
 
 export const PROJECTS: ProjectEntry[] = [

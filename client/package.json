@@ -13,11 +13,10 @@
     "preview": "vite preview --port 4173 --host"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.2.5",
-    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/host-grotesk": "^6.0.1",
     "@fontsource-variable/schibsted-grotesk": "^5.2.5",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4"
   },
   "devDependencies": {
     "@types/react": "^19.1.2",
